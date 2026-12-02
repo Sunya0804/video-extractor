@@ -74,8 +74,10 @@ function toItem(info, stage, fallbackUrl) {
 }
 
 export const PLAYLIST_LIMIT = 300;
+// yt-dlp는 PYTHONIOENCODING을 무시하고 윈도우 기본 인코딩(CP949)으로 출력해 한글 경로·오류가 깨진다. 출력 인코딩을 직접 정한다
+const ENCODING = ['--encoding', 'utf-8'];
 export function extractArgs({ access, pluginArgs = [] }) {
-  return ['-J', '--flat-playlist', '--no-warnings', '--no-progress', '--playlist-end', String(PLAYLIST_LIMIT), ...pluginArgs, ...accessArgs(access), '--'];
+  return ['-J', '--flat-playlist', '--no-warnings', '--no-progress', ...ENCODING, '--playlist-end', String(PLAYLIST_LIMIT), ...pluginArgs, ...accessArgs(access), '--'];
 }
 
 // yt-dlp -J 실행 결과 → 성공: { ok: true, items, title }, 실패: { ok: false, error, unsupported }
@@ -170,7 +172,7 @@ export function downloadArgs({ fmt, outDir, title, url, fragments = 4, access, p
     ...(fmt?.rateLimit ? ['--limit-rate', fmt.rateLimit] : []),
     '-o', outDir.replace(/[\\/]+$/, '') + sep + name,
     // --print는 조용한 모드를 켜므로 진행 출력과 후처리 로그를 다시 켠다
-    '--no-quiet', '--progress', '--newline', '--no-colors', '--no-mtime', '--windows-filenames',
+    '--no-quiet', '--progress', '--newline', '--no-colors', '--no-mtime', '--windows-filenames', ...ENCODING,
     '-N', String(Math.max(1, Math.min(16, fragments | 0 || 4))),
     '--progress-template', `download:${PROG}%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(progress._downloaded_bytes_str)s|%(progress._total_bytes_str)s|%(progress._total_bytes_estimate_str)s`,
     '--print', `after_move:${FILE}%(filepath)s`,

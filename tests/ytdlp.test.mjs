@@ -28,6 +28,8 @@ test('파일 이름 규칙·채널 폴더·속도 제한 인자', () => {
   const rate = downloadArgs({ fmt: { format: 'best', rateLimit: '5M' }, outDir: '/d', access: {} });
   assert.deepEqual(rate.slice(rate.indexOf('--limit-rate'), rate.indexOf('--limit-rate') + 2), ['--limit-rate', '5M']);
   assert.ok(!downloadArgs({ fmt: { format: 'best' }, outDir: '/d', access: {} }).includes('--limit-rate'));
+  // 한글 파일 경로를 제대로 읽으려면 yt-dlp 출력이 UTF-8이어야 한다
+  assert.deepEqual(rate.slice(rate.indexOf('--encoding'), rate.indexOf('--encoding') + 2), ['--encoding', 'utf-8']);
   for (const ok of ['500K', '5M', '1.5m', '100']) assert.ok(RATE_RE.test(ok), ok);
   for (const bad of ['', '5 M', '-1M', '5MB', '1e9', '--exec']) assert.ok(!RATE_RE.test(bad), bad);
   assert.deepEqual(downloadPrefs({ writeSubs: false, subLangs: 'ko', nameStyle: 'date', channelDir: true, rateLimit: '1M' }), { subLangs: '', nameStyle: 'date', channelDir: true, rateLimit: '1M' });
